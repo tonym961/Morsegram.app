@@ -81,6 +81,7 @@ public final class MorsegramApp {
         it.iotatec.morsegram.widget.MorsegramWidgets.onAppResume(); // widget: riallinea tema automatico, stato e dati, e aggancia gli osservatori a evento
         LocalPins.onAppResume();
         StartupReporter.onFirstResume();
+        TermsNotice.maybeShow(); // avviso "client non ufficiale" + accettazione Termini Telegram (ToS 2.2, Play UGC), finche' non accettato
     }
 
     public static int airplaneIconRes() {

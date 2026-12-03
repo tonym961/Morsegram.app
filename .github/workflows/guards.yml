@@ -1,0 +1,15 @@
+# Controlli statici veloci a ogni push e PR: targetSdk, credenziali fuori dal repo, stringhe en/it, marcatori.
+name: guards
+on:
+  push:
+    branches-ignore: [ 'dependabot/**' ]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: Tools/ci-guards.sh

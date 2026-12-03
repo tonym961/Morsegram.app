@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Morsegram: sovrascrive TMessagesProj/res/xml/auth.xml. accountType = applicationId (resValue generato in
+     TMessagesProj_App/build.gradle), deve coincidere con MorsegramContacts.accountType(): il tipo upstream
+     org.telegram.messenger appartiene a Telegram ufficiale se installato. -->
+<account-authenticator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accountType="@string/morsegram_account_type"
+    android:icon="@drawable/ic_launcher_dr"
+    android:smallIcon="@drawable/ic_launcher_dr"
+    android:label="@string/AppName"
+    android:accountPreferences="@xml/auth_menu"/>

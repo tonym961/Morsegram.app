@@ -1,0 +1,140 @@
+# Build di rilascio: SOLO da tag pubblico vX.Y.Z (= MORSEGRAM_VERSION in gradle.properties).
+# Produce gli stessi file delle release pubblicate a mano (APK sideload con updater, APK Wear, SHA256SUMS),
+# li verifica e apre una release in BOZZA: la pubblicazione resta un gesto manuale.
+# Senza i secret il job si ferma subito con un avviso e NON fallisce: le release si possono ancora fare a mano
+# dal Mac (in quel caso, se la release esiste gia', la CI non la tocca).
+#
+# Secret richiesti (Settings › Secrets and variables › Actions):
+#   MORSEGRAM_APP_ID, MORSEGRAM_APP_HASH   coppia di my.telegram.org (mai l'api_id 4 di test upstream)
+#   RELEASE_KEYSTORE_BASE64                keystore di firma: base64 -w0 release.jks
+#   RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD
+name: release
+on:
+  push:
+    tags: [ 'v[0-9]+.[0-9]+.[0-9]+' ]
+permissions:
+  contents: write   # solo per creare la release in bozza
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  NDK_VERSION: 27.2.12479018
+  BUILD_TOOLS_VERSION: 36.0.0
+  ABI: arm64-v8a
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Controlli statici e tag = versione
+        run: Tools/ci-guards.sh "$GITHUB_REF_NAME"
+
+      - name: Secret configurati?
+        id: secrets
+        env:
+          APP_ID: ${{ secrets.MORSEGRAM_APP_ID }}
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$APP_ID" ] && [ -n "$KEYSTORE_B64" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::Secret di firma/api_id non configurati: build saltata, rilascio manuale dal Mac"; fi
+
+      - name: Credenziali (api_id reale, keystore)
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          APP_ID: ${{ secrets.MORSEGRAM_APP_ID }}
+          APP_HASH: ${{ secrets.MORSEGRAM_APP_HASH }}
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          [ -n "$APP_ID" ] && [ -n "$APP_HASH" ] || { echo "::error::MORSEGRAM_APP_ID/HASH mancanti: senza, la build userebbe l'api_id di test upstream"; exit 1; }
+          case "$APP_ID" in *[!0-9]*) echo "::error::MORSEGRAM_APP_ID non numerico"; exit 1;; esac
+          [ "$APP_ID" != "4" ] || { echo "::error::MORSEGRAM_APP_ID = 4 (test upstream): vietato in un rilascio"; exit 1; }
+          [ -n "$KEYSTORE_B64" ] || { echo "::error::RELEASE_KEYSTORE_BASE64 mancante: l'APK sarebbe firmato col keystore dummy e l'updater lo rifiuterebbe"; exit 1; }
+          ks="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_B64" | base64 -d > "$ks"
+          mkdir -p ~/.gradle
+          {
+            echo "MORSEGRAM_APP_ID=$APP_ID"
+            echo "MORSEGRAM_APP_HASH=$APP_HASH"
+            echo "RELEASE_STORE_FILE=$ks"
+            echo "RELEASE_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8"
+          } > ~/.gradle/gradle.properties
+
+      - uses: actions/setup-java@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: SDK, NDK, zsh
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          set -eu
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS_VERSION" "ndk;$NDK_VERSION" "cmake;3.22.1" >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq zsh >/dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.secrets.outputs.ok == 'true'
+
+      # Le varianti scrivono nello stesso build/: una alla volta, copiando gli output prima della successiva.
+      - name: APK sideload (con aggiornamento in-app)
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          ./gradlew --no-daemon :TMessagesProj_App:assembleAfatRelease -PMORSEGRAM_ABI=$ABI -PMORSEGRAM_SIDELOAD
+          mkdir -p out
+          cp "$(find TMessagesProj_App/build/outputs/apk -path '*afat*release*' -name '*.apk' | head -1)" "out/Morsegram-${GITHUB_REF_NAME#v}-sideload.apk"
+
+      - name: api_id compilato non e' quello di test
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          set -eu
+          bc="$(find TMessagesProj/build/generated/source/buildConfig -path '*elease*' -name BuildConfig.java | head -1)"
+          [ -n "$bc" ] || { echo "::error::BuildConfig della libreria non trovato"; exit 1; }
+          grep -E 'int APP_ID = ' "$bc"
+          ! grep -qE 'int APP_ID = 4;' "$bc" || { echo "::error::APP_ID = 4 nel BuildConfig compilato"; exit 1; }
+
+      - name: APK Wear OS
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          ./gradlew --no-daemon :TMessagesProj_Wear:assembleRelease
+          cp "$(find TMessagesProj_Wear/build/outputs/apk/release -name '*.apk' | head -1)" "out/Morsegram-${GITHUB_REF_NAME#v}-wear.apk"
+
+      - name: Verifica artefatti (testOnly, firma v2, 16 KB, targetSdk, ABI)
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          set -eu
+          export BUILD_TOOLS="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION"
+          v="${GITHUB_REF_NAME#v}"
+          EXPECT_TARGET_SDK=36 Tools/check-artifact.sh "out/Morsegram-$v-sideload.apk"
+          EXPECT_TARGET_SDK=35 Tools/check-artifact.sh "out/Morsegram-$v-wear.apk"
+          (cd out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          name: morsegram-${{ github.ref_name }}
+          path: out/
+          if-no-files-found: error
+
+      - name: Release in bozza
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          notes="dist/RELEASE-$v.md"
+          [ -f "$notes" ] || notes=/dev/null
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "::notice::La release $GITHUB_REF_NAME esiste gia' (pubblicata a mano): non la tocco, i file restano negli artifact del workflow"
+          else
+            gh release create "$GITHUB_REF_NAME" out/* --draft --title "Morsegram $v" --notes-file "$notes"
+          fi

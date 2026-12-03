@@ -509,4 +509,9 @@
     <string name="MorsegramWearAuthLogIn">Log in</string>
     <string name="MorsegramWearAuthNoAnswer">Your watch did not send its login code. Try again from the watch.</string>
     <string name="MorsegramWearAuthBadData">The reply from your watch could not be read. Try again from the watch.</string>
+    <string name="MorsegramTermsTitle">Before you start</string>
+    <string name="MorsegramTermsText">Morsegram is an unofficial client that uses the Telegram API. It is not made, endorsed or supported by Telegram.\n\nYour account and everything you send remain subject to the Telegram Terms of Service: by continuing you accept them. You can report abusive content and block users from any chat, as in the official app.</string>
+    <string name="MorsegramTermsAccept">I agree</string>
+    <string name="MorsegramTermsExit">Exit</string>
+    <string name="MorsegramTermsRead">Terms</string>
 </resources>

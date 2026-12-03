@@ -495,4 +495,9 @@
     <string name="MorsegramWearAuthLogIn">Accedi</string>
     <string name="MorsegramWearAuthNoAnswer">Il tuo orologio non ha mandato il codice di accesso. Riprova dal tuo orologio.</string>
     <string name="MorsegramWearAuthBadData">La risposta del tuo orologio non si e potuta leggere. Riprova dal tuo orologio.</string>
+    <string name="MorsegramTermsTitle">Prima di iniziare</string>
+    <string name="MorsegramTermsText">Morsegram è un client non ufficiale che usa le API di Telegram. Non è realizzato, approvato né supportato da Telegram.\n\nIl tuo account e tutto ciò che invii restano soggetti ai Termini di servizio di Telegram: continuando li accetti. Puoi segnalare contenuti offensivi e bloccare utenti da qualunque chat, come nell\'app ufficiale.</string>
+    <string name="MorsegramTermsAccept">Accetto</string>
+    <string name="MorsegramTermsExit">Esci</string>
+    <string name="MorsegramTermsRead">Termini</string>
 </resources>

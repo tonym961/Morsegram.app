@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Morsegram: sovrascrive TMessagesProj/res/xml/sync_contacts.xml (vedi auth.xml). -->
+<sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
+    android:contentAuthority="com.android.contacts"
+    android:accountType="@string/morsegram_account_type"/>

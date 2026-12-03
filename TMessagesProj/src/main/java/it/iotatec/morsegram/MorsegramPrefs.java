@@ -42,6 +42,8 @@ public final class MorsegramPrefs {
     public static final String KEY_ALERTS_MENTIONS = "alerts.mentions";
     /* namespace chiavi: global (identita' visiva, it.iotatec.morsegram.theme.MorsegramTheme) */
     public static final String KEY_THEME_APPLIED = "theme.applied";
+    /* namespace chiavi: global (avviso di primo avvio, it.iotatec.morsegram.TermsNotice: versione del testo accettato) */
+    public static final String KEY_TERMS_ACCEPTED = "terms.accepted";
     /* namespace chiavi: global (S4 trascrizione vocali on-device, it.iotatec.morsegram.voice.VoiceSettings) */
     public static final String KEY_VOICE_MODE = "voice.mode";
     public static final String KEY_VOICE_LANG = "voice.lang";

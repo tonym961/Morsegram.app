@@ -218,4 +218,5 @@ android {
 }
 
 baselineProfile { mergeIntoMain = true; saveInSrc = true; automaticGenerationDuringBuild = false; dexLayoutOptimization = true; variants { afatRelease { from(project(':TMessagesProj_Baseline')) } } } // <morsegram> S5 baseline profile in src/main/generated/baselineProfiles (committato), MAI generato in build (serve un device): ../wear-build.sh :TMessagesProj_App:generateBaselineProfile (MORSEGRAM.md "Velocissimo (B)"); producer solo su afatRelease, standalone/bundleAfat ereditano da main; dexLayoutOptimization = classi di avvio nel dex primario </morsegram>
+android.buildFeatures.resValues = true; androidComponents { onVariants(selector().all()) { v -> v.resValues.put(v.makeResValueKey("string", "morsegram_account_type"), v.applicationId.map { id -> new com.android.build.api.variant.ResValue(id, "MorsegramContacts.accountType()") }) } } // <morsegram> account type del sync contatti = applicationId di ogni variante (res/xml/auth.xml, sync_contacts.xml, auth_menu.xml): quello upstream org.telegram.messenger appartiene a Telegram ufficiale </morsegram>
 apply plugin: 'com.google.gms.google-services'
