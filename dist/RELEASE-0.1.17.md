@@ -3,6 +3,23 @@
 **Il microfono passa a sinistra con l'invio, i contatti si sincronizzano anche accanto a Telegram
 ufficiale, e al primo avvio l'app dice chiaramente cos'e'.**
 
+## Da questa versione va reinstallata da zero
+
+La 0.1.17 e' firmata con **una chiave nuova**: quella delle versioni fino alla 0.1.16 e' andata
+persa. Android non installa un aggiornamento firmato con una chiave diversa, quindi **questa volta
+l'aggiornamento automatico e Obtainium non funzionano**:
+
+1. Disinstalla Morsegram 0.1.16 (anche dall'orologio, se c'e').
+2. Installa `Morsegram-0.1.17-sideload.apk` (e `Morsegram-0.1.17-wear.apk` sull'orologio).
+3. Rientra con il tuo numero: le chat sono nel cloud di Telegram e tornano tutte.
+
+Si perdono solo le impostazioni salvate sul telefono: pin locali, elenco delle chat nascoste e
+relativo PIN, scelte nelle impostazioni di Morsegram. Telefono e orologio devono essere entrambi
+alla 0.1.17, altrimenti non si riconoscono. Dalla 0.1.18 in poi gli aggiornamenti tornano automatici.
+
+Impronta SHA-256 del nuovo certificato, per chi vuole controllare:
+`0E:97:CE:E6:59:F1:38:0B:2C:3C:5C:FB:07:9B:D5:EB:BD:31:F7:37:33:E5:E8:8E:6C:3D:2C:AB:14:2B:3C:A8`
+
 ## Mancini: anche il microfono a sinistra
 
 **Impostazioni → Morsegram → Invio a sinistra**, poi il nuovo interruttore per il microfono.

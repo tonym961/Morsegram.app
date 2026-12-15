@@ -1037,6 +1037,15 @@ script esce **2, controllo NON eseguito**, e non "pulito": la prima versione fac
 `unzip`, percio' con l'apk indicato per percorso relativo non estraeva niente, non trovava niente
 e promuoveva qualunque pacchetto, compreso uno pieno di sblocchi.
 
+### Chiave di firma (dalla 0.1.17)
+
+La chiave delle versioni 0.1.0-0.1.16 e' andata persa il 15/12/2026. La 0.1.17 e' firmata con una
+chiave nuova (alias `morsegram`, RSA 4096, SHA-256
+`0E:97:CE:E6:59:F1:38:0B:2C:3C:5C:FB:07:9B:D5:EB:BD:31:F7:37:33:E5:E8:8E:6C:3D:2C:AB:14:2B:3C:A8`):
+chi aveva la 0.1.16 deve disinstallare e reinstallare (updater e Obtainium rifiutano il cambio di
+firma, come devono). La chiave sta nei secret della CI (`RELEASE_KEYSTORE_BASE64` e password) e in
+una copia fuori dal repository: **mai nel repository**, e averne sempre un backup.
+
 ### Prima di ogni rilascio: alzare APP_VERSION_CODE
 
 `APP_VERSION_CODE` in `Telegram/gradle.properties` va alzato di uno a **ogni** versione
