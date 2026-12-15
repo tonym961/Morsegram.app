@@ -11,10 +11,11 @@ ko()  { printf '  KO   %s\n' "$1"; fail=1; }
 echo "Morsegram — controlli statici"
 
 # 1. targetSdk del telefono = 36 (Play), orologio = 35 (Wear OS su Play)
-for f in TMessagesProj/build.gradle TMessagesProj_App/build.gradle; do
-  grep -qE '^\s*targetSdkVersion 36\b' "$f" && ok "targetSdk 36 in $f" || ko "targetSdk diverso da 36 in $f"
+# (dal rebase su 13.4.6/AGP 9 la libreria non dichiara piu' targetSdk: conta quello del modulo app)
+for f in TMessagesProj_App/build.gradle; do
+  grep -qE '^\s*targetSdk(Version)? 36\b' "$f" && ok "targetSdk 36 in $f" || ko "targetSdk diverso da 36 in $f"
 done
-grep -qE '^\s*targetSdkVersion 35\b' TMessagesProj_Wear/build.gradle && ok "targetSdk 35 in TMessagesProj_Wear" || ko "targetSdk Wear diverso da 35"
+grep -qE '^\s*targetSdk(Version)? 35\b' TMessagesProj_Wear/build.gradle && ok "targetSdk 35 in TMessagesProj_Wear" || ko "targetSdk Wear diverso da 35"
 
 # 2. credenziali mai nel repository (vanno in ~/.gradle/gradle.properties o nei secret della CI)
 if git grep -nE '^\s*MORSEGRAM_APP_(ID|HASH)\s*=' -- '*.properties' >/dev/null; then

@@ -44,6 +44,7 @@ public class BuildVars {
 
     // works only on official app ids, disable on your forks
     public static boolean SUPPORTS_PASSKEYS = false; // <morsegram> da riabilitare solo se verificato col nostro api_id </morsegram>
+    public static boolean SUPPORTS_FPNV = false; // <morsegram> verifica del numero via Firebase: solo per gli app id ufficiali (vedi commento sopra) </morsegram>
 
     static {
         if (ApplicationLoader.applicationContext != null) {
@@ -71,7 +72,7 @@ public class BuildVars {
         }
         for (ProductDetails.SubscriptionOfferDetails offerDetails : BillingController.PREMIUM_PRODUCT_DETAILS.getSubscriptionOfferDetails()) {
             for (ProductDetails.PricingPhase phase : offerDetails.getPricingPhases().getPricingPhaseList()) {
-                for (String cur : MessagesController.getInstance(UserConfig.selectedAccount).directPaymentsCurrency) {
+                for (String cur : MessagesController.getInstance(UserConfig.selectedAccount).config.directPaymentsCurrency.get()) {
                     if (Objects.equals(phase.getPriceCurrencyCode(), cur)) {
                         return true;
                     }

@@ -34,21 +34,19 @@ if (morsegramCarLabs) {
 // </morsegram>
 
 android {
-    compileSdkVersion 36
+    compileSdk 36
     buildToolsVersion '36.0.0'
 
     defaultConfig.applicationId = APP_PACKAGE
 
 
-    lintOptions {
-        disable 'MissingTranslation'
-        disable 'ExtraTranslation'
-        disable 'BlockedPrivateApi'
+    lint {
+        disable += ['MissingTranslation', 'ExtraTranslation', 'BlockedPrivateApi']
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
 
         coreLibraryDesugaringEnabled true
     }
@@ -74,7 +72,7 @@ android {
         }
     }
 
-    packagingOptions {
+    packaging {
         jniLibs {
             useLegacyPackaging = true
         }
@@ -129,15 +127,12 @@ android {
         manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
     }
 
-    flavorDimensions "minApi"
+    flavorDimensions = ["minApi"]
 
     productFlavors {
         bundleAfat {
             ndk {
                 abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
-            }
-            ext {
-                abiVersionCode = 1
             }
             buildConfigField "boolean", "BUNDLE", "true"
         }
@@ -157,33 +152,15 @@ android {
             sourceSets.standalone {
                 manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
             }
-            ext {
-                abiVersionCode = 9
-            }
             buildConfigField "boolean", "BUNDLE", "false"
         }
     }
 
     defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
 
-    applicationVariants.all { variant ->
-        variant.outputs.all { output ->
-            outputFileName = "app.apk"
-            output.versionCodeOverride = defaultConfig.versionCode * 10 + variant.productFlavors.get(0).abiVersionCode
-        }
-    }
-
-    variantFilter { variant ->
-        def names = variant.flavors*.name
-        if (variant.buildType.name in ["nonMinifiedRelease", "benchmarkRelease"]) return // <morsegram> S5: il plugin baselineprofile registra callback per OGNI variante dei build type che crea e fallisce se bundleAfat* vengono filtrate; restano varianti mai costruite </morsegram>
-        if (variant.buildType.name != "release" && !names.contains("afat")) {
-            setIgnore(true)
-        }
-    }
-
     defaultConfig {
-        minSdkVersion 24 // <morsegram> la protezione automatica di Google Play richiede 24; Android 6.0 e' sotto lo 0,5% dei dispositivi attivi </morsegram>
-        targetSdkVersion 36
+        minSdk 24 // <morsegram> la protezione automatica di Google Play richiede 24; Android 6.0 e' sotto lo 0,5% dei dispositivi attivi. Codice versione e filtro varianti: TelegramBuildAppPlugin </morsegram>
+        targetSdk 36
         versionName APP_VERSION_NAME
         ndkVersion "27.2.12479018"
         // <morsegram> descriptor Android Auto nel manifest (solo notification; notification+template con il modulo labs)
@@ -201,8 +178,8 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.22.1'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-21' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
-                targets 'tmessages.49'
+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                targets 'tmessages.49', 'twidget'
             }
         }
     }
@@ -212,9 +189,14 @@ android {
     }
     namespace 'org.telegram.messenger.regular'
 
-    lintOptions {
-        checkReleaseBuilds false
+    lint {
+        checkReleaseBuilds = false
     }
+}
+
+// Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
+telegramApp {
+    apkName = "app.apk"
 }
 
 baselineProfile { mergeIntoMain = true; saveInSrc = true; automaticGenerationDuringBuild = false; dexLayoutOptimization = true; variants { afatRelease { from(project(':TMessagesProj_Baseline')) } } } // <morsegram> S5 baseline profile in src/main/generated/baselineProfiles (committato), MAI generato in build (serve un device): ../wear-build.sh :TMessagesProj_App:generateBaselineProfile (MORSEGRAM.md "Velocissimo (B)"); producer solo su afatRelease, standalone/bundleAfat ereditano da main; dexLayoutOptimization = classi di avvio nel dex primario </morsegram>
