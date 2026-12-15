@@ -1,17 +1,16 @@
 // Morsegram per Wear OS — app standalone su TDLib, stesso package e stessa firma dell'app telefono.
 apply plugin: 'com.android.application'
-apply plugin: 'org.jetbrains.kotlin.android'
-apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose' // AGP 9: Kotlin e' integrato nel plugin Android, niente piu' org.jetbrains.kotlin.android
 
 android {
     namespace 'it.iotatec.morsegram.wear'
-    compileSdkVersion 36
+    compileSdk 36
     buildToolsVersion '36.0.0'
 
     defaultConfig {
         applicationId APP_PACKAGE
-        minSdkVersion 30          // Wear OS 3+
-        targetSdkVersion 35       // Play: Wear OS richiede API 35 (non 36) dal 31/08/2026
+        minSdk 30          // Wear OS 3+
+        targetSdk 35       // Play: Wear OS richiede API 35 (non 36) dal 31/08/2026
         // versionCode unico per form factor: 2 000 000 + versionCode telefono
         versionCode 2000000 + Integer.parseInt(APP_VERSION_CODE)
         versionName APP_VERSION_NAME
@@ -57,17 +56,14 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = '17'
-    }
 
-    packagingOptions {
+    packaging {
         resources.excludes += ['META-INF/AL2.0', 'META-INF/LGPL2.1', 'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
     }
 
-    lintOptions {
-        checkReleaseBuilds false
-        abortOnError false
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 }
 
@@ -105,3 +101,9 @@ dependencies {
 }
 
 apply plugin: 'com.google.gms.google-services'
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}

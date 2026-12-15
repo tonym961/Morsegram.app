@@ -4,7 +4,6 @@
 // dell'app (stesso keystore di release: si installa sopra l'app gia' loggata senza perdere l'account).
 // Comandi, requisiti device e guadagni attesi: MORSEGRAM.md, sezione "Velocissimo (B) — Baseline profile".
 apply plugin: 'com.android.test'
-apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'androidx.baselineprofile'
 
 // -PMORSEGRAM_GMD=true → Gradle Managed Device (emulatore headless aosp API 34, scaricato da Gradle) invece del device adb collegato.
@@ -12,12 +11,12 @@ def morsegramGmd = providers.gradleProperty('MORSEGRAM_GMD').map { !it.equalsIgn
 
 android {
     namespace 'it.iotatec.morsegram.baseline'
-    compileSdkVersion 36
+    compileSdk 36
     buildToolsVersion '36.0.0'
 
     defaultConfig {
-        minSdkVersion 28            // profili ART (speed-profile / DM) da API 28; generazione senza root da API 33
-        targetSdkVersion 36
+        minSdk 28            // profili ART (speed-profile / DM) da API 28; generazione senza root da API 33
+        targetSdk 36
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 

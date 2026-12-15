@@ -6,12 +6,11 @@ apply plugin: 'com.android.library'
 
 android {
     namespace 'it.iotatec.morsegram.carlabs'
-    compileSdkVersion 36
+    compileSdk 36
     buildToolsVersion '36.0.0'
 
     defaultConfig {
-        minSdkVersion 23
-        targetSdkVersion 36
+        minSdk 23
     }
 
     // stessi build type dell'app (debug/standalone/release): un consumer con un build type assente nella libreria non risolve
@@ -29,9 +28,9 @@ android {
         buildConfig = false
     }
 
-    lintOptions {
-        checkReleaseBuilds false
-        abortOnError false
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 }
 
