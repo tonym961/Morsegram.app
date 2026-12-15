@@ -1,2 +1,2 @@
-786f1f1c90e9ea8900fe9dc7311b6355f41ea34b1ff700600fbb8c0d735d42cf  Morsegram-0.1.16-sideload.apk
-cf96e330328d80b4a52936b011bec44f1b10f26c6766fc3bceaab7af1ccd217c  Morsegram-0.1.16-wear.apk
+ee5ba2eb3d930b159fcd553a9295aa687c196d5d9e800b4b27d411c9db3eaa4a  Morsegram-0.1.17-sideload.apk
+346f116412cad82ce23677693a4224fd2a3acb599394033da5553d9537c07b29  Morsegram-0.1.17-wear.apk

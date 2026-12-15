@@ -50,7 +50,7 @@ sincronizzazione dei contatti si fermava senza dire niente. Ora l'account e' dav
 in **Impostazioni di sistema → Account** la voce *Impostazioni account* apre Morsegram invece di
 Telegram.
 
-Aggiornando, il vecchio account sparisce e ne viene creato uno nuovo: i contatti si risincronizzano
+Reinstallando, viene creato l'account nuovo e i contatti si risincronizzano
 da soli.
 
 ## Al primo avvio, un avviso
@@ -66,8 +66,10 @@ da un tag di versione e verifica ogni file prima di pubblicarlo.
 
 ## Cosa non e' stato provato
 
-- **Il microfono a sinistra non l'ha ancora guardato nessuno sullo schermo**: compila e l'app parte,
-  ma cerchio, lucchetto e corsa accorciata vanno visti su un telefono vero.
+- **Nessuna parte della 0.1.17 e' stata ancora provata su un telefono**: gli APK compilano e passano
+  i controlli (firma, targetSdk, allineamento 16 KB), ma non sono stati avviati. Il passaggio a
+  Telegram 13.4.6 tocca molte parti: se qualcosa non va, segnalalo.
+- **Il microfono a sinistra**: cerchio, lucchetto e corsa accorciata vanno visti su un telefono vero.
 - **Avviso iniziale e sincronizzazione dei contatti** sono scritti ma non ancora provati sul
   telefono, in particolare con Telegram ufficiale installato accanto.
 
