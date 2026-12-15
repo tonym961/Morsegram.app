@@ -1,7 +1,16 @@
 # Morsegram 0.1.17
 
-**Il microfono passa a sinistra con l'invio, i contatti si sincronizzano anche accanto a Telegram
-ufficiale, e al primo avvio l'app dice chiaramente cos'e'.**
+**Morsegram passa a Telegram 13.4.6: niente piu' richieste di aggiornare. In piu' il microfono passa a
+sinistra con l'invio, i contatti si sincronizzano anche accanto a Telegram ufficiale, e al primo avvio
+l'app dice chiaramente cos'e'.**
+
+## Basata su Telegram 13.4.6
+
+Fino alla 0.1.16 Morsegram era costruito su Telegram 13.0.2, di meta' ottobre, e Telegram iniziava a
+chiedere di aggiornare. La 0.1.17 e' costruita sulla **13.4.6 dell'8 dicembre**: tutto quello che
+Telegram ha aggiunto in questi due mesi arriva anche qui, con le funzioni di Morsegram al loro posto.
+Sui pieghevoli c'e' un miglioramento gratuito: Telegram ora ricalcola i due pannelli anche quando apri
+o chiudi il telefono senza ruotarlo, che e' proprio il caso del Fold.
 
 ## Da questa versione va reinstallata da zero
 

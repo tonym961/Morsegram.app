@@ -1,6 +1,6 @@
 # Morsegram — inventario delle patch sull'upstream
 
-Fork sottile di [DrKLO/Telegram](https://github.com/DrKLO/Telegram) (GPL-2.0-or-later). Base: tag `upstream/13.0.2-7175` (commit f32ffeec, 13/10/2026). Branch di lavoro: `morsegram`.
+Fork sottile di [DrKLO/Telegram](https://github.com/DrKLO/Telegram) (GPL-2.0-or-later). Base: `upstream/13.4.6-7421` (commit 4a0740dc2, 08/12/2026; portata dalla 13.0.2-7175, commit f32ffeec, con un merge il 15/12/2026 per la 0.1.17 — vedi «Rebase 13.0.2 → 13.4.6»). Branch di lavoro: `morsegram`.
 
 ## Mission di prodotto (Tony, 19/10/2026)
 1. **Velocissimo** — avvio e scorrimento senza attese; niente feed/commerce/AI a rallentare.
@@ -17,7 +17,7 @@ Ogni mission è una feature cliente-side compatibile con i Termini API; il costo
 ## Regola del perimetro
 - Ogni modifica a un file upstream è racchiusa tra marcatori `<morsegram> … </morsegram>` (commento del linguaggio del file), così resta greppabile dopo un drop upstream di 300 file.
 - Budget: **≤ 36 file upstream / ≤ 300 righe cambiate** (tetto alzato esplicitamente il 21/10/2026, vedi sotto; v1 era ≤ 22 file / ≤ 150 righe). Formula (esclude le nostre risorse, questo file, i placeholder Firebase, i moduli nostri Wear/CarLabs/Baseline e i file nostri aggiunti alla radice; il package `it.iotatec.morsegram` è untracked finché non viene committato, poi va escluso esplicitamente):
-  `git diff --numstat --diff-filter=M upstream/13.0.2-7175 -- . ':!MORSEGRAM.md' ':!TMessagesProj_App/src/main/res' ':!**/google-services.json' ':!TMessagesProj_Wear' ':!TMessagesProj_CarLabs' ':!TMessagesProj_Baseline' ':!TMessagesProj/src/main/java/it' ':!TMessagesProj_App/src/main/java/it' ':!README.md' ':!BUILD-upstream.md' ':!.gitignore' ':!docs' ':!dist' ':!Tools'`
+  `git diff --numstat --diff-filter=M 4a0740dc2 -- . ':!MORSEGRAM.md' ':!TMessagesProj_App/src/main/res' ':!**/google-services.json' ':!TMessagesProj_Wear' ':!TMessagesProj_CarLabs' ':!TMessagesProj_Baseline' ':!TMessagesProj/src/main/java/it' ':!TMessagesProj_App/src/main/java/it' ':!README.md' ':!BUILD-upstream.md' ':!.gitignore' ':!docs' ':!dist' ':!Tools'`
   (`--diff-filter=M`: contano i file upstream **modificati**, non i nostri file nuovi; senza quel filtro la formula v1 conta anche `docs/`, `dist/`, `Tools/` e dà 91 file, ed è il motivo per cui la riga "26 file" di ieri non si riproduce più.)
   Stato al **21/10/2026** (S0 aereo + S1 pin locali + S2 velocissimo A + S3 foldable + S6 chat nascoste + S4 trascrizione + S5 baseline profile + 0.1.4 assistente/vetro/vocali): **35 file, +257 / −45 righe**, di cui 28 file di codice con **78 righe marcate** (`grep -c '<morsegram>'` su `*/java/org/telegram/**` + `ApplicationLoaderImpl`) e 7 file di build/manifest (`TMessagesProj/build.gradle`, `TMessagesProj/src/main/AndroidManifest.xml`, `TMessagesProj_App/build.gradle`, `TMessagesProj_App/src/main/AndroidManifest.xml`, `build.gradle`, `settings.gradle`, `gradle.properties`). Le +90 righe del manifest dell'app sono dichiarazioni di componenti **nostri** (widget, tile, receiver), non patch su logica upstream.
   Ingressi nuovi del giro 0.1.4, con la motivazione di ciascuno:
@@ -1069,3 +1069,26 @@ Quando un lavoro parallelo e' in corso si committano **i percorsi che si sono to
 uno, e prima si guarda `git status`. Se l'albero contiene roba di qualcun altro, o si aspetta o
 si committa per percorso. Un commit che non corrisponde al suo messaggio e' peggio di un commit
 mancante: inganna chi legge la storia, a cominciare da noi fra tre mesi.
+
+## Rebase 13.0.2 → 13.4.6 (15/12/2026, 0.1.17)
+
+Merge di `DrKLO/Telegram` master (4a0740dc2, «update to 13.4.6 (7421)») sopra Morsegram, non rebase:
+la storia di Morsegram contiene gia' f32ffeec (13.0.2), quindi `git merge upstream/master` lavora a tre
+vie. Undici file in conflitto, diciotto punti; tutto il resto si e' fuso da solo. Le scelte:
+
+- **Build**: upstream passa ad AGP 9.5.2 / Gradle 9.9.2 e sposta codice versione e filtro varianti in
+  `TelegramBuildAppPlugin` (buildSrc). L'eccezione S5 per `nonMinifiedRelease`/`benchmarkRelease` vive ora
+  li' (`beforeVariants`). Kotlin resta 2.3.21 (Wear/Compose). La libreria non dichiara piu' `targetSdk`.
+- **Pieghevoli**: upstream decide i due pannelli in un solo punto (`isTabletSplitMode`, usato da
+  `checkLayout`; onMeasure/onLayout seguono `tabletFullSize`) e rilancia `checkLayout` quando la decisione
+  cambia senza cambio di configurazione, cioe' proprio aprendo e chiudendo un pieghevole. I tre agganci
+  `FoldLayout.twoPanes` in LaunchActivity diventano uno, dentro `isTabletSplitMode`.
+- **Chat nascoste nelle cartelle**: `includesDialog` ha un overload con `ignoreRead`; l'aggancio sta nel
+  nuovo, a cui delega il vecchio.
+- **BuildVars**: `SUPPORTS_FPNV` (verifica del numero via Firebase, nuova) a `false`: solo app id ufficiali.
+- **Manifest**: upstream toglie `ACCESS_BACKGROUND_LOCATION`.
+- **APP_VERSION_CODE** segue upstream (7421): resta strettamente maggiore di 7190, come chiede l'updater.
+
+Per il prossimo rebase: `git remote add upstream https://github.com/DrKLO/telegram`,
+`git fetch --depth=50 upstream master`, `git merge upstream/master`, poi `git submodule update --init`
+(i sottomoduli nativi cambiano spesso: libyuv e libsrtp vengono da chromium.googlesource.com).
