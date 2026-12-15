@@ -45,7 +45,7 @@ done
 
 # 4. ogni chiave Morsegram usata nel codice esiste nelle risorse
 missing="$(grep -rhoE 'LocaleController\.(getString|formatString)\("Morsegram[A-Za-z0-9_]*"' TMessagesProj/src/main/java/it \
-  | grep -oE '"Morsegram[A-Za-z0-9_]*"' | tr -d '"' | sort -u | while read -r k; do cat "$en" $( [ -f "$sen" ] && echo "$sen" ) | grep -q "name=\"$k\"" || echo "$k"; done)"
+  | grep -oE '"Morsegram[A-Za-z0-9_]*"' | tr -d '"' | sort -u | while read -r k; do grep -q "name=\"$k\"" "$en" $( [ -f "$sen" ] && echo "$sen" ) || echo "$k"; done)"
 [ -z "$missing" ] && ok "tutte le chiavi usate nel codice esistono" || ko "chiavi usate ma non definite: $(echo $missing)"
 
 # 5. marcatori del perimetro bilanciati nei file upstream toccati
